@@ -1,5 +1,5 @@
 # Dependency updates as pull requests, once a week. Each pull request runs the "Build and deploy" workflow's
-# lint, type check and build; merging one into main publishes the site.
+# lint, type check and build; that workflow merges low-risk ones itself, and merging into main publishes the site.
 version: 2
 updates:
   - package-ecosystem: npm # Covers Yarn 1 and yarn.lock.
@@ -14,9 +14,14 @@ updates:
       prefix: chore
       include: scope
     groups:
-      # Minor and patch updates together, one pull request a week; each major update on its own.
-      minor-and-patch:
+      # Tooling only, as one pull request: it never reaches visitors. Updates of what the site runs on (Next,
+      # React, MUI) come one per pull request, so each is judged alone.
+      dev-dependencies:
+        dependency-type: development
         update-types: [minor, patch]
+    # Two days' wait, so a broken release is usually pulled before it reaches us.
+    cooldown:
+      default-days: 2
     ignore:
       # Node's types follow the Node version the site builds with (24, in .nvmrc and package.json "engines").
       - dependency-name: "@types/node"
@@ -33,6 +38,8 @@ updates:
       timezone: Europe/Rome
     commit-message:
       prefix: ci
+    cooldown:
+      default-days: 2
     groups:
       github-actions:
         patterns: ["*"]

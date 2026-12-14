@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Started by the Dependabot job below: a merge made with the workflow's own token starts no push run.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -18,7 +20,7 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-          cache: 'yarn'
+          cache: "yarn"
 
       - name: Install dependencies
         run: yarn install --frozen-lockfile
@@ -33,7 +35,7 @@ jobs:
         run: yarn build
 
       - name: Upload the site
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v4
         with:
           path: ./out
@@ -42,8 +44,12 @@ jobs:
   deploy:
     name: Deploy
     needs: build
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    # One publish at a time: two merges in a row each start one.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     permissions:
       pages: write
       id-token: write
@@ -53,3 +59,34 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # As in agentic-tools, but merging right away instead of with `gh pr merge --auto`: the job already waits for
+  # the build, and the merge is followed by a deploy, which a merge GitHub makes later could not start.
+  dependabot-merge:
+    name: Merge Dependabot update
+    needs: build
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      # SHA-pinned: this is the one step that runs with a write-scoped token.
+      - name: Read the update type
+        id: metadata
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+      # An allow-list, so an update fetch-metadata cannot classify waits for a human. Patches merge; minors only
+      # for development dependencies, since anything else changes what visitors get.
+      - name: Merge patches and development minors, then publish
+        if: >-
+          steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
+          (steps.metadata.outputs.update-type == 'version-update:semver-minor' &&
+          steps.metadata.outputs.dependency-type == 'direct:development')
+        run: |
+          gh pr merge --squash "$PR_URL"
+          gh workflow run build_and_deploy.yml --ref main --repo "$REPO"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
