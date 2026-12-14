@@ -125,6 +125,21 @@ export const localBusinessData = {
     addressRegion: site.contact.address.region,
     addressCountry: site.contact.address.country,
   },
+  // Open around the clock, as on Google Maps: schema.org's way to write it is every day from 00:00 to 23:59.
+  openingHoursSpecification: {
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: [
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+      'Sunday',
+    ],
+    opens: '00:00',
+    closes: '23:59',
+  },
 } as const;
 
 /**
