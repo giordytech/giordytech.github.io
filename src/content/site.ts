@@ -67,8 +67,8 @@ export const site = {
     /** From the owner's flyer. */
     offer: 'Preventivo gratuito e senza impegno',
     email: 'giordytech@gmail.com',
-    // Phone and address as the business publishes them on Google Maps.
-    phone: '+39 353 434 5227',
+    // Phone and address as the business publishes them on Google Maps; the phone grouped as the owner prefers.
+    phone: '+39 353 43 45 227',
     address: {
       street: 'Via S. Andrea, 27',
       postalCode: '09010',
