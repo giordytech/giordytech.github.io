@@ -68,7 +68,7 @@ export const site = {
     offer: 'Preventivo gratuito e senza impegno',
     email: 'giordytech@gmail.com',
     // Phone and address as the business publishes them on Google Maps.
-    phone: '+39 379 146 1433',
+    phone: '+39 353 434 5227',
     address: {
       street: 'Via S. Andrea, 27',
       postalCode: '09010',
