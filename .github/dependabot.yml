@@ -1,5 +1,5 @@
 # Dependency updates as pull requests, once a week. Each pull request runs the "Build and deploy" workflow's
-# lint, type check and build; that workflow merges low-risk ones itself, and merging into main publishes the site.
+# lint, type check and build; that workflow then merges every one that passes and publishes the site.
 version: 2
 updates:
   - package-ecosystem: npm # Covers Yarn 1 and yarn.lock.

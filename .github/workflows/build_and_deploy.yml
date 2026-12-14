@@ -72,17 +72,9 @@ jobs:
       pull-requests: write
       actions: write
     steps:
-      # SHA-pinned: this is the one step that runs with a write-scoped token.
-      - name: Read the update type
-        id: metadata
-        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
-      # An allow-list, so an update fetch-metadata cannot classify waits for a human. Patches merge; minors only
-      # for development dependencies, since anything else changes what visitors get.
-      - name: Merge patches and development minors, then publish
-        if: >-
-          steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
-          (steps.metadata.outputs.update-type == 'version-update:semver-minor' &&
-          steps.metadata.outputs.dependency-type == 'direct:development')
+      # Every update that builds, majors included: the owner's choice (December 2026). A bad one is undone with
+      # "Revert" on its pull request.
+      - name: Merge, then publish
         run: |
           gh pr merge --squash "$PR_URL"
           gh workflow run build_and_deploy.yml --ref main --repo "$REPO"
